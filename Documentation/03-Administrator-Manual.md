@@ -1,0 +1,8 @@
+# Administrator Manual
+- **Architecture:** `Main.ps1` builds the GUI and loads `Config\Settings.ps1` and every `Modules\*.ps1`. Modules contain functions only; long work runs in background jobs (`Invoke-Async` / `Start-GridTask` in `Core.ps1`), so the GUI stays responsive. To add a feature: add `Modules\NewFeature.ps1` with a function that returns objects, then add a nav entry and a `New-Page` block in `Main.ps1`.
+- **Settings:** `Config\Settings.ps1` (name, version, e-mail, paths, muted colour theme). User choices (refresh interval, reports folder) are stored in `Config\user-settings.json`.
+- **Safety controls:** confirmation dialogs for every change; automatic backups to `Backups\` (IP/DNS JSON, firewall `.wfw`, DHCP server `.xml`); rollback of failed IP/DNS changes; input validation; critical services protected; discovery limited to private ranges /20-/30 and needs confirmation; no credential or password retrieval; alternate remote credentials are requested per action and never stored.
+- **Restore a firewall backup:** `netsh advfirewall import "C:\...\Backups\firewall-....wfw"`. **Restore IP settings:** open the JSON in `Backups\` and re-apply via Network Configuration.
+- **Scheduled tasks:** named `Otrava-<Routine>`, run `Run-Scheduled.ps1` as the registering user (highest privileges only if registered from an elevated session), only while that user is logged on. Reports go to the Reports folder. Manage in Task Scheduler or the Automated Maintenance page.
+- **Logs:** `Logs\toolkit-YYYYMMDD.log`, format `date [LEVEL] [COMPUTER\user] message`. Every administrative change is logged.
+- **Remote:** uses WinRM (TCP 5985). Domain-joined PCs work with Kerberos; workgroup PCs need TrustedHosts and alternate credentials.
